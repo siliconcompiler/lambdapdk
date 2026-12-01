@@ -38,6 +38,10 @@ class FreePDK45PDK(LambdaPDK):
         self.set_edgemargin(2)
         self.set_defectdensity(1.25)
 
+        # Magic DRC: grow the cell box by the tech's DRC halo (`drc *halo` in the
+        # drc(full) style) so errors past the cell boundary are reported.
+        self.set_magic_drcmargin(1.5)
+
         with self.active_dataroot("lambdapdk"):
             # APR Setup
             with self.active_fileset("views.lef"):
