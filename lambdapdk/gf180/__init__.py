@@ -650,6 +650,10 @@ class _GF180PDK(LambdaPDK, _GF180PVPath):
         self.add_klayout_hidelayers('V5_XTOR')
         self.add_klayout_hidelayers('PR_bndry')
 
+        # Magic DRC: grow the cell box by the tech's DRC halo (`drc *halo` in the
+        # drc(full) style) so errors past the cell boundary are reported.
+        self.set_magic_drcmargin(10)
+
         # OpenROAD setup
         if max_layer == 3:
             self.set_openroad_rclayers(signal="Metal2", clock="Metal2")

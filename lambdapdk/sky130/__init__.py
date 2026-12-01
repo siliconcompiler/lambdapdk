@@ -65,6 +65,10 @@ class Sky130PDK(LambdaPDK):
 
         self.set_aprroutinglayers(min="met1", max="met5")
 
+        # Magic DRC: grow the cell box by the tech's DRC halo (`drc *halo` in the
+        # drc(full) style) so errors past the cell boundary are reported.
+        self.set_magic_drcmargin(19.66)
+
         # Klayout setup
         with self.active_dataroot("lambdapdk"):
             with self.active_fileset("klayout.techmap"):

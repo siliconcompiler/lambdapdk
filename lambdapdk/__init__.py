@@ -5,6 +5,7 @@ from siliconcompiler.package import PythonPathResolver
 
 from siliconcompiler.tools.klayout import KLayoutPDK
 from siliconcompiler.tools.openroad import OpenROADPDK
+from siliconcompiler.tools.magic import MagicPDK
 
 from siliconcompiler.tools.yosys import YosysStdCellLibrary
 from siliconcompiler.tools.openroad import OpenROADStdCellLibrary
@@ -42,7 +43,7 @@ class _LambdaPath(PathSchema):
             python_module_path_append="..")
 
 
-class LambdaPDK(KLayoutPDK, OpenROADPDK, _LambdaPath):
+class LambdaPDK(KLayoutPDK, OpenROADPDK, MagicPDK, _LambdaPath):
     def __init__(self):
         super().__init__()
 
