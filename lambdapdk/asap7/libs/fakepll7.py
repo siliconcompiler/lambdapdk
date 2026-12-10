@@ -22,9 +22,15 @@ class FakePLL7Library(LambdaLibrary):
                 self.add_file(path_base / "lef" / "fakepll7.lef")
                 self.add_asic_aprfileset()
 
+            with self.active_fileset("models.timing.nldm"):
+                self.add_file(path_base / "nldm" / "fakepll7.lib")
+                self.add_asic_libcornerfileset("generic", "nldm")
+
             with self.active_fileset("models.blackbox"):
                 self.add_file(path_base / "model" / "fakepll7.v")
             self.add_yosys_blackbox_fileset("models.blackbox")
+
+            self.add_klayout_allowmissingcell(self.name)
 
 
 class FakePLL7Lambdalib_la_pll(LambalibTechLibrary, _LambdaPath):

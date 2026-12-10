@@ -1,0 +1,271 @@
+/*
+ * Timing model for the fakepll7 hard macro.
+ *
+ * Pin directions, capacitances and supply pins only: the macro has no timing
+ * arcs, so nothing is timed through it. Define the PLL's clocks in the
+ * design's SDC on the output pins, for example:
+ *
+ *   create_clock -name pll_clk0 -period 1.0 [get_pins <inst>/clkout[0]]
+ *
+ * The control and status pins are treated as quasi-static.
+ */
+library(fakepll7) {
+    technology (cmos);
+    delay_model : table_lookup;
+    revision : 1.0;
+    comment : "fakepll7";
+    time_unit : "1ns";
+    voltage_unit : "1V";
+    current_unit : "1uA";
+    leakage_power_unit : "1uW";
+    pulling_resistance_unit : "1kohm";
+    capacitive_load_unit (1,pf);
+
+    nom_process : 1;
+    nom_temperature : 25.000;
+    nom_voltage : 0.7;
+
+    operating_conditions(tt_0.7_25.0) {
+        process : 1;
+        temperature : 25.000;
+        voltage : 0.7;
+        tree_type : balanced_tree;
+    }
+    default_operating_conditions : tt_0.7_25.0;
+
+    voltage_map (VDDA, 0.7);
+    voltage_map (VDD, 0.7);
+    voltage_map (VDD2, 0.7);
+    voltage_map (VSS, 0.0);
+
+    /* default attributes */
+    default_cell_leakage_power : 0;
+    default_fanout_load : 1;
+    default_inout_pin_cap : 0.0;
+    default_input_pin_cap : 0.0;
+    default_output_pin_cap : 0.0;
+    default_max_transition : 0.227;
+
+    slew_derate_from_library : 1.000;
+    slew_lower_threshold_pct_fall : 20.000;
+    slew_upper_threshold_pct_fall : 80.000;
+    slew_lower_threshold_pct_rise : 20.000;
+    slew_upper_threshold_pct_rise : 80.000;
+    input_threshold_pct_fall : 50.000;
+    input_threshold_pct_rise : 50.000;
+    output_threshold_pct_fall : 50.000;
+    output_threshold_pct_rise : 50.000;
+
+    type (fakepll7_bus1) {
+        base_type : array;
+        data_type : bit;
+        bit_width : 1;
+        bit_from : 0;
+        bit_to : 0;
+        downto : true;
+    }
+    type (fakepll7_bus2) {
+        base_type : array;
+        data_type : bit;
+        bit_width : 2;
+        bit_from : 1;
+        bit_to : 0;
+        downto : true;
+    }
+    type (fakepll7_bus8) {
+        base_type : array;
+        data_type : bit;
+        bit_width : 8;
+        bit_from : 7;
+        bit_to : 0;
+        downto : true;
+    }
+    type (fakepll7_bus16) {
+        base_type : array;
+        data_type : bit;
+        bit_width : 16;
+        bit_from : 15;
+        bit_to : 0;
+        downto : true;
+    }
+    type (fakepll7_bus32) {
+        base_type : array;
+        data_type : bit;
+        bit_width : 32;
+        bit_from : 31;
+        bit_to : 0;
+        downto : true;
+    }
+    type (fakepll7_bus64) {
+        base_type : array;
+        data_type : bit;
+        bit_width : 64;
+        bit_from : 63;
+        bit_to : 0;
+        downto : true;
+    }
+
+    cell(fakepll7) {
+        area : 10000.000;
+        is_pll_cell : true;
+
+        pg_pin(VDDA) {
+            voltage_name : VDDA;
+            pg_type : primary_power;
+        }
+        pg_pin(VDD) {
+            voltage_name : VDD;
+            pg_type : primary_power;
+        }
+        pg_pin(VDD2) {
+            voltage_name : VDD2;
+            pg_type : primary_power;
+        }
+        pg_pin(VSS) {
+            voltage_name : VSS;
+            pg_type : primary_ground;
+        }
+
+        /* clocks */
+        bus(clkin) {
+            bus_type : fakepll7_bus2;
+            direction : input;
+            capacitance : 0.005;
+            clock : true;
+            is_pll_reference_pin : true;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+        bus(clkout) {
+            bus_type : fakepll7_bus8;
+            direction : output;
+            max_capacitance : 0.500;
+            is_pll_output_pin : true;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+        pin(clkfbin) {
+            direction : input;
+            capacitance : 0.005;
+            clock : true;
+            is_pll_feedback_pin : true;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+        pin(clkfbout) {
+            direction : output;
+            max_capacitance : 0.500;
+            is_pll_output_pin : true;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+        pin(clkvco) {
+            direction : output;
+            max_capacitance : 0.500;
+            is_pll_output_pin : true;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+
+        /* standard controls */
+        pin(reset) {
+            direction : input;
+            capacitance : 0.005;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+        pin(en) {
+            direction : input;
+            capacitance : 0.005;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+        pin(bypass) {
+            direction : input;
+            capacitance : 0.005;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+        bus(clksel) {
+            bus_type : fakepll7_bus1;
+            direction : input;
+            capacitance : 0.005;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+
+        /* dividers and enables */
+        bus(clken) {
+            bus_type : fakepll7_bus8;
+            direction : input;
+            capacitance : 0.005;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+        bus(divin) {
+            bus_type : fakepll7_bus8;
+            direction : input;
+            capacitance : 0.005;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+        bus(divfb) {
+            bus_type : fakepll7_bus16;
+            direction : input;
+            capacitance : 0.005;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+        bus(divfrac) {
+            bus_type : fakepll7_bus8;
+            direction : input;
+            capacitance : 0.005;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+        bus(divout) {
+            bus_type : fakepll7_bus64;
+            direction : input;
+            capacitance : 0.005;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+        bus(phase) {
+            bus_type : fakepll7_bus64;
+            direction : input;
+            capacitance : 0.005;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+
+        /* locks */
+        pin(freqlock) {
+            direction : output;
+            max_capacitance : 0.500;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+        pin(phaselock) {
+            direction : output;
+            max_capacitance : 0.500;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+
+        /* per PLL defined signals */
+        bus(ctrl) {
+            bus_type : fakepll7_bus32;
+            direction : input;
+            capacitance : 0.005;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+        bus(status) {
+            bus_type : fakepll7_bus32;
+            direction : output;
+            max_capacitance : 0.500;
+            related_power_pin : VDD;
+            related_ground_pin : VSS;
+        }
+    }
+}
